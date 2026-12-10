@@ -1,0 +1,93 @@
+'forge clean' running (wd: .)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: .)
+INFO:Detectors:
+Detector: arbitrary-send-eth
+AfterSignalVaultV2.pushTo(address) (src/AfterSignalVaultV2.sol#673-684) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok,None) = address(beneficiary).call{value: amount}() (src/AfterSignalVaultV2.sol#678)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations
+INFO:Detectors:
+Detector: reentrancy-eth
+Reentrancy in AfterSignalVaultV2.pushTo(address) (src/AfterSignalVaultV2.sol#673-684):
+	External calls:
+	- (ok,None) = address(beneficiary).call{value: amount}() (src/AfterSignalVaultV2.sol#678)
+	State variables written after the call(s):
+	- claimableEth[beneficiary] = amount (src/AfterSignalVaultV2.sol#680)
+	AfterSignalVaultV2.claimableEth (src/AfterSignalVaultV2.sol#129) can be used in cross function reentrancies:
+	- AfterSignalVaultV2._release() (src/AfterSignalVaultV2.sol#582-619)
+	- AfterSignalVaultV2.claimableEth (src/AfterSignalVaultV2.sol#129)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-1
+INFO:Detectors:
+Detector: reentrancy-no-eth
+Reentrancy in InheritanceReactiveV2._checkAllDeadlines() (src/InheritanceReactiveV2.sol#201-220):
+	External calls:
+	- SYSTEM.requestCallbackV_1_0(ISystemContract.CallbackConfiguration_V_1_0({chainId:destinationChainId,recipient:vault,gasLimit:CALLBACK_GAS_LIMIT,payload:payload})) (src/InheritanceReactiveV2.sol#210-217)
+	State variables written after the call(s):
+	- callbacksRequested ++ (src/InheritanceReactiveV2.sol#208)
+	InheritanceReactiveV2.callbacksRequested (src/InheritanceReactiveV2.sol#67) can be used in cross function reentrancies:
+	- InheritanceReactiveV2._checkAllDeadlines() (src/InheritanceReactiveV2.sol#201-220)
+	- InheritanceReactiveV2.callbacksRequested (src/InheritanceReactiveV2.sol#67)
+	- v.releaseRequested = true (src/InheritanceReactiveV2.sol#207)
+	InheritanceReactiveV2.vaults (src/InheritanceReactiveV2.sol#70) can be used in cross function reentrancies:
+	- InheritanceReactiveV2._checkAllDeadlines() (src/InheritanceReactiveV2.sol#201-220)
+	- InheritanceReactiveV2.react(IReactive.LogRecord) (src/InheritanceReactiveV2.sol#150-199)
+	- InheritanceReactiveV2.resetReleaseRequest(address) (src/InheritanceReactiveV2.sol#120-122)
+	- InheritanceReactiveV2.unwatchVault(address) (src/InheritanceReactiveV2.sol#96-108)
+	- InheritanceReactiveV2.vaults (src/InheritanceReactiveV2.sol#70)
+	- InheritanceReactiveV2.watchActivitySource(uint256,address,address) (src/InheritanceReactiveV2.sol#113-118)
+	- InheritanceReactiveV2.watchVault(address,uint256,uint256) (src/InheritanceReactiveV2.sol#86-94)
+Reentrancy in AfterSignalVaultV2._claimAll(bytes32,bool) (src/AfterSignalVaultV2.sol#647-669):
+	External calls:
+	- ! IERC20Minimal(token).transfer(msg.sender,amount) (src/AfterSignalVaultV2.sol#662)
+	State variables written after the call(s):
+	- claimableToken[msg.sender][token] = 0 (src/AfterSignalVaultV2.sol#660)
+	AfterSignalVaultV2.claimableToken (src/AfterSignalVaultV2.sol#130) can be used in cross function reentrancies:
+	- AfterSignalVaultV2._release() (src/AfterSignalVaultV2.sol#582-619)
+	- AfterSignalVaultV2.claimableToken (src/AfterSignalVaultV2.sol#130)
+Reentrancy in InheritanceReactiveV2.unwatchVault(address) (src/InheritanceReactiveV2.sol#96-108):
+	External calls:
+	- _unsubscribeVault(vault) (src/InheritanceReactiveV2.sol#98)
+		- SYSTEM.unsubscribe(destinationChainId,vault,topics[i],REACTIVE_IGNORE,REACTIVE_IGNORE,REACTIVE_IGNORE) (src/InheritanceReactiveV2.sol#257)
+	State variables written after the call(s):
+	- delete vaults[vault] (src/InheritanceReactiveV2.sol#99)
+	InheritanceReactiveV2.vaults (src/InheritanceReactiveV2.sol#70) can be used in cross function reentrancies:
+	- InheritanceReactiveV2._checkAllDeadlines() (src/InheritanceReactiveV2.sol#201-220)
+	- InheritanceReactiveV2.react(IReactive.LogRecord) (src/InheritanceReactiveV2.sol#150-199)
+	- InheritanceReactiveV2.resetReleaseRequest(address) (src/InheritanceReactiveV2.sol#120-122)
+	- InheritanceReactiveV2.unwatchVault(address) (src/InheritanceReactiveV2.sol#96-108)
+	- InheritanceReactiveV2.vaults (src/InheritanceReactiveV2.sol#70)
+	- InheritanceReactiveV2.watchActivitySource(uint256,address,address) (src/InheritanceReactiveV2.sol#113-118)
+	- InheritanceReactiveV2.watchVault(address,uint256,uint256) (src/InheritanceReactiveV2.sol#86-94)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-2
+INFO:Detectors:
+Detector: uninitialized-local
+AfterSignalVaultV2._validateBeneficiaries(AfterSignalVaultV2.Beneficiary[]).totalBps (src/AfterSignalVaultV2.sol#488) is a local variable never initialized
+AfterSignalVaultV2._setBeneficiaries(AfterSignalVaultV2.Beneficiary[]).totalBps (src/AfterSignalVaultV2.sol#523) is a local variable never initialized
+AfterSignalVaultV2._release().credited (src/AfterSignalVaultV2.sol#606) is a local variable never initialized
+AfterSignalVaultV2._release().creditedEth (src/AfterSignalVaultV2.sol#589) is a local variable never initialized
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#uninitialized-local-variables
+INFO:Detectors:
+Detector: unused-return
+PriceOracleAdapter.price8(address) (src/PriceOracle.sol#59-69) ignores return value by (None,answer,None,updatedAt,None) = IAggregatorV3(feed).latestRoundData() (src/PriceOracle.sol#61)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unused-return
+INFO:Detectors:
+Detector: cache-array-length
+Loop condition i < guardians.length (src/AfterSignalVaultV2.sol#543) should use cached array length instead of referencing `length` member of the storage array.
+ Loop condition i < beneficiaries.length (src/AfterSignalVaultV2.sol#590) should use cached array length instead of referencing `length` member of the storage array.
+ Loop condition t < heldTokens.length (src/AfterSignalVaultV2.sol#601) should use cached array length instead of referencing `length` member of the storage array.
+ Loop condition i_scope_0 < beneficiaries.length (src/AfterSignalVaultV2.sol#607) should use cached array length instead of referencing `length` member of the storage array.
+ Loop condition t < heldTokens.length (src/AfterSignalVaultV2.sol#655) should use cached array length instead of referencing `length` member of the storage array.
+ Loop condition i < beneficiaries.length (src/AfterSignalVaultV2.sol#519) should use cached array length instead of referencing `length` member of the storage array.
+ Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#cache-array-length
+INFO:Detectors:
+Detector: constable-states
+MockOracle.decimals (src/PriceOracle.sol#109) should be constant 
+MockStock.decimals (src/Mocks.sol#8) should be constant 
+MockStock.name (src/Mocks.sol#6) should be constant 
+MockStock.symbol (src/Mocks.sol#7) should be constant 
+MockUSDC.decimals (src/Mocks.sol#32) should be constant 
+MockUSDC.name (src/Mocks.sol#30) should be constant 
+MockUSDC.symbol (src/Mocks.sol#31) should be constant 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-constant
+INFO:Slither:. analyzed (28 contracts with 64 detectors), 23 result(s) found
