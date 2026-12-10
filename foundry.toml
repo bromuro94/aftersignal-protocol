@@ -1,0 +1,15 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+solc = "0.8.29"
+optimizer = true
+optimizer_runs = 1 # EIP-170: VaultFactory embeds vault creation code; 200 runs = 24,579B runtime (over limit), 1 run = 24,024B
+remappings = [
+    "@reactive/=lib/reactive-lib-omni/",
+    "forge-std/=lib/forge-std/src/",
+]
+
+[rpc_endpoints]
+lasna = "https://lasna-rpc.rnk.dev/"
+base_sepolia = "https://sepolia.base.org"
