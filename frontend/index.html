@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AfterSignal v2 — Inheritance vault that acts when you can't</title>
+<meta name="description" content="Dead man's switch inheritance vault for ETH and tokenized stocks. Heartbeat, guardians, grace period, and autonomous Reactive Network release.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="AfterSignal home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16h6l3-8 5 16 3-8h7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>AfterSignal <b>v2</b></span>
+  </a>
+  <nav aria-label="Primary">
+    <a href="#how">How it works</a><a href="#why">Why Reactive</a><a href="#reactive-activity">Reactive activity</a><a href="#novelty">Novelty</a><a href="#dashboard">Dashboard</a><a href="#create">Create vault</a>
+  </nav>
+  <div class="top-actions">
+    <label class="switch-wrap" title="Toggle simulated demo data"><span>Demo</span>
+      <button id="demoToggle" class="switch on" role="switch" aria-checked="true" aria-label="Demo mode"><span></span></button>
+    </label>
+    <span id="networkBadge" class="pill muted">Not connected</span>
+    <button id="connectBtn" class="btn primary">Connect wallet</button>
+  </div>
+</header>
+
+<div id="demoBanner" class="demo-banner" role="status">Demo mode — simulated data. Connect a wallet and enter a vault address for live Base Sepolia reads and heartbeat transactions.</div>
+<div id="networkWarn" class="warn-banner hidden">Wrong network. AfterSignal v2 targets <strong>Base Sepolia (84532)</strong>. <button id="switchChainBtn" class="btn small">Switch network</button></div>
+
+<main id="top">
+  <!-- LANDING -->
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Dead man's switch · ETH + tokenized stocks · Base + Reactive Network</p>
+      <h1>Your assets shouldn't die with your keys.</h1>
+      <p class="lede">Deposit ETH and tokenized stocks, name beneficiaries with percentage splits, and prove you're alive with a heartbeat. If you go silent past the deadline and grace period, a Reactive Smart Contract releases the vault automatically — no executor, no custodian, no human transaction.</p>
+      <div class="hero-cta">
+        <a class="btn primary big" href="#create">Create a vault</a>
+        <a class="btn ghost big" href="#dashboard">Explore the live dashboard</a>
+      </div>
+      <ul class="hero-points">
+        <li>Multiple beneficiaries, exact % splits</li><li>M-of-N guardians attest or veto</li><li>Pull-payment claims after release</li>
+      </ul>
+    </div>
+    <aside class="proof card" aria-label="Version 1 live proof">
+      <p class="eyebrow">v1 live proof</p>
+      <h2>Already released on-chain, autonomously.</h2>
+      <div class="stat-grid">
+        <div><strong>0.005 ETH</strong><span>+ 10 mSTOCK released</span></div>
+        <div><strong>300s</strong><span>demo inactivity window</span></div>
+        <div><strong>0</strong><span>human transactions to release</span></div>
+        <div><strong>2 chains</strong><span>Base Sepolia + Reactive Lasna</span></div>
+      </div>
+      <dl class="proof-list">
+        <dt>Reactive contract (Lasna)</dt><dd class="mono break">0x364D2d46B0B9C7b1e02c70A91dCf944344028C74</dd>
+        <dt>Vault chain</dt><dd>Base Sepolia · chain 84532</dd>
+        <dt>Trigger</dt><dd>RSC event + CRON subscription → callback → release</dd>
+      </dl>
+    </aside>
+  </section>
+
+  <section class="grid3" aria-label="Problem and solution">
+    <article class="card"><p class="eyebrow">The problem</p><h3>Self-custody has no succession plan</h3><p>Lost keys, incapacity, or death can strand crypto and tokenized equities forever. Sharing seed phrases with family is unsafe; custodians reintroduce trust and jurisdiction risk.</p></article>
+    <article class="card"><p class="eyebrow">The solution</p><h3>A vault with a heartbeat</h3><p>The owner periodically sends a heartbeat. Beneficiaries, splits, guardians and timing are set in advance and enforced by contract — not by a company's goodwill.</p></article>
+    <article class="card"><p class="eyebrow">The safety net</p><h3>Grace period + guardian veto</h3><p>Silence alone never releases funds instantly. A grace window and M-of-N guardian attestations protect against travel, illness, or a lost phone.</p></article>
+  </section>
+
+  <section id="how" class="section">
+    <p class="eyebrow">How it works</p><h2>Four steps, then it watches itself</h2>
+    <ol class="steps">
+      <li class="card"><span>1</span><h3>Create &amp; fund</h3><p>Deploy a vault, deposit ETH and ERC-20 tokenized stocks, set beneficiary splits.</p></li>
+      <li class="card"><span>2</span><h3>Heartbeat</h3><p>Prove liveness with one transaction. Each heartbeat resets the inactivity clock.</p></li>
+      <li class="card"><span>3</span><h3>Deadline + grace</h3><p>If silence exceeds the inactivity period, the grace window opens. Guardians can attest you're alive or veto release.</p></li>
+      <li class="card"><span>4</span><h3>Autonomous release</h3><p>The Reactive RSC fires a callback; beneficiaries claim their share via pull payments.</p></li>
+    </ol>
+  </section>
+
+  <section id="why" class="section split-section">
+    <div><p class="eyebrow">Why Reactive Network</p><h2>Contracts that react, instead of waiting to be poked.</h2>
+    <p>A normal vault needs someone to notice the deadline and pay gas to trigger release — exactly when nobody may be around. Reactive Smart Contracts subscribe to events and CRON schedules on origin chains and execute callbacks on destination chains, making the release genuinely autonomous and cross-chain by design.</p></div>
+    <ul class="checklist card">
+      <li>Event + CRON subscriptions watch the vault continuously</li>
+      <li>Callback executes release on Base without a keeper bot you run</li>
+      <li>Guardian attestations and vetoes are events the RSC can react to</li>
+      <li>v1 proved the full loop live on Base Sepolia + Lasna</li>
+    </ul>
+  </section>
+
+  <!-- REACTIVE ACTIVITY -->
+  <section id="reactive-activity" class="section" aria-labelledby="reactiveActivityTitle">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Reactive activity</p>
+        <h2 id="reactiveActivityTitle">The RSC fleet, watching so nobody has to</h2>
+        <p class="muted reactive-intro">Five Reactive Smart Contracts subscribe to vault, guardian, price and heartbeat events across chains and execute callbacks when conditions are met. <span id="reactiveModeNote">Demo mode: every number and feed entry below is simulated and labeled as such.</span></p>
+      </div>
+      <span id="reactiveModeBadge" class="pill warn-pill">Simulated metrics (demo)</span>
+    </div>
+
+    <div id="reactiveCounters" class="metrics-grid" aria-label="Reactive Network activity counters">
+      <article class="card metric-card"><span class="metric-label">Reactive transactions</span><strong class="metric-value" id="metricReactiveTx" data-metric="reactiveTx">0</strong><small>Processed by the RSC fleet · simulated</small></article>
+      <article class="card metric-card"><span class="metric-label">Callbacks requested</span><strong class="metric-value" id="metricCallbacksRequested" data-metric="callbacksRequested">0</strong><small>Sent to destination chains · simulated</small></article>
+      <article class="card metric-card"><span class="metric-label">Callbacks executed</span><strong class="metric-value" id="metricCallbacksExecuted" data-metric="callbacksExecuted">0</strong><small id="callbackSuccessRate">— success rate · simulated</small></article>
+      <article class="card metric-card"><span class="metric-label">Vaults watched</span><strong class="metric-value" id="metricVaultsWatched" data-metric="vaultsWatched">0</strong><small>Deadline + grace monitored · simulated</small></article>
+      <article class="card metric-card"><span class="metric-label">Chains monitored</span><strong class="metric-value" id="metricChainsMonitored" data-metric="chainsMonitored">0</strong><small class="chain-list"><span>Base Sepolia</span><span>Arbitrum Sepolia</span><span>Reactive Lasna</span></small></article>
+      <article class="card metric-card"><span class="metric-label">Guardian signals mirrored</span><strong class="metric-value" id="metricGuardianSignals" data-metric="guardianSignals">0</strong><small>Attestations + vetoes cross-chain · simulated</small></article>
+      <article class="card metric-card"><span class="metric-label">Price alerts</span><strong class="metric-value" id="metricPriceAlerts" data-metric="priceAlerts">0</strong><small>Tokenized-stock premium thresholds · simulated</small></article>
+      <article class="card metric-card"><span class="metric-label">Cross-chain heartbeats</span><strong class="metric-value" id="metricCrossChainHeartbeats" data-metric="crossChainHeartbeats">0</strong><small>Owner liveness aggregated · simulated</small></article>
+    </div>
+
+    <h3 class="reactive-subhead">RSC fleet</h3>
+    <div id="rscFleet" class="fleet-grid" aria-label="Reactive Smart Contract fleet"></div>
+
+    <article class="card reaction-card">
+      <div class="row between wrap">
+        <div><h3>Reaction feed</h3><p class="muted" id="reactionFeedNote">Simulated live feed — new reactions are appended as the demo fleet reacts.</p></div>
+        <div class="row gap reaction-controls">
+          <span class="pill muted" id="reactionFeedMode">Simulated · live-ish</span>
+          <button id="reactionPauseBtn" class="btn small ghost" aria-pressed="false">Pause feed</button>
+        </div>
+      </div>
+      <ul id="reactionFeed" class="feed reaction-feed" aria-live="polite" aria-label="Reactive Smart Contract reaction feed"></ul>
+    </article>
+  </section>
+
+  <!-- NOVELTY -->
+  <section id="novelty" class="section" aria-labelledby="noveltyTitle">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Novelty</p>
+        <h2 id="noveltyTitle">Beyond a single heartbeat</h2>
+        <p class="muted reactive-intro">Four mechanisms that make succession safer and more humane: many ways to prove you're alive, a release that unfolds in tranches instead of all at once, encrypted letters that only open after the trigger, and per-asset execution policies for tokenized stocks. <span id="noveltyModeNote">Demo mode: every signal, letter, date and policy below is simulated and labeled as such — nothing here sends a transaction.</span></p>
+      </div>
+      <span id="noveltyModeBadge" class="pill warn-pill">Simulated novelty demo</span>
+    </div>
+
+    <!-- 1) Proof-of-life mesh -->
+    <h3 class="reactive-subhead">1 · Proof-of-life mesh</h3>
+    <p class="muted novelty-intro">A single missed heartbeat shouldn't decide everything. Any one verified signal resets the inactivity countdown; the mesh score shows how many independent signals are fresh (within 30 days). Time to deadline: <strong id="noveltyCountdown">—</strong> <span class="muted">(synced with the dashboard countdown)</span> · Mesh score: <strong id="polScore">—</strong></p>
+    <div class="novelty-grid" aria-label="Proof-of-life signals">
+      <article class="card pol-card">
+        <div class="row between"><h4>Any-chain wallet activity</h4><span id="polStatus-wallet" class="status-chip">Stale</span></div>
+        <p>Reactive subscriptions watch the owner's addresses on Base, Arbitrum and other monitored chains. Any genuine transaction is treated as a liveness signal — no dedicated heartbeat needed.</p>
+        <p class="pol-meta">Last signal: <strong id="polLast-wallet">—</strong><br><span class="muted">Source: cross-chain activity detector (simulated)</span></p>
+        <button class="btn small novelty-demo-btn" data-pol="wallet">Simulate check-in (demo)</button>
+      </article>
+      <article class="card pol-card">
+        <div class="row between"><h4>Guardian attestation</h4><span id="polStatus-guardian" class="status-chip">Fresh</span></div>
+        <p>Guardians who have spoken to the owner can attest they're alive. Reaching the M-of-N threshold resets the countdown even if the owner can't reach a wallet.</p>
+        <p class="pol-meta">Last signal: <strong id="polLast-guardian">—</strong><br><span class="muted">Source: 2-of-3 guardian set (simulated)</span></p>
+        <button class="btn small novelty-demo-btn" data-pol="guardian">Simulate check-in (demo)</button>
+      </article>
+      <article class="card pol-card">
+        <div class="row between"><h4>Signed-message heartbeat</h4><span id="polStatus-signed" class="status-chip">Stale</span></div>
+        <p>The owner signs a dated message (EIP-712 style) from any device — no gas, no transaction. A relayer or the RSC verifies the signature and resets the clock.</p>
+        <p class="pol-meta">Last signal: <strong id="polLast-signed">—</strong><br><span class="muted">Source: gasless signed message (simulated)</span></p>
+        <button class="btn small novelty-demo-btn" data-pol="signed">Simulate check-in (demo)</button>
+      </article>
+      <article class="card pol-card">
+        <div class="row between"><h4>Voice check-in hash</h4><span id="polStatus-voice" class="status-chip">Stale</span></div>
+        <p>The owner speaks a rotating passphrase; only a hash of the check-in is anchored on-chain. The audio itself never leaves the device or touches the chain.</p>
+        <p class="pol-meta">Last signal: <strong id="polLast-voice">—</strong><br><span class="muted">Anchored hash: <span class="mono" id="polVoiceHash">0x9f2c…demo</span> (simulated)</span></p>
+        <button class="btn small novelty-demo-btn" data-pol="voice">Simulate check-in (demo)</button>
+      </article>
+    </div>
+    <article class="card novelty-feed-card">
+      <div class="row between wrap"><h4>Proof-of-life feed</h4><span class="pill muted">Simulated · also mirrored to the dashboard activity feed</span></div>
+      <ul id="polFeed" class="feed" aria-live="polite" aria-label="Proof-of-life check-in feed"></ul>
+    </article>
+
+    <!-- 2) Graduated release -->
+    <h3 class="reactive-subhead">2 · Graduated release</h3>
+    <p class="muted novelty-intro">Release is not all-or-nothing. A first tranche covers immediate expenses, while larger tranches unlock later — each preceded by a guardian challenge window in which a mistaken trigger can still be stopped.</p>
+    <article class="card">
+      <div class="row between wrap">
+        <div><h4>Tranche timeline</h4><p class="muted" id="releaseState">Not triggered — schedule shown relative to a future trigger (T0). Simulated.</p></div>
+        <div class="row gap reaction-controls">
+          <button id="simulateTriggerBtn" class="btn small primary novelty-demo-btn">Simulate trigger (demo)</button>
+          <button id="simulateChallengeBtn" class="btn small danger-ghost novelty-demo-btn">Simulate guardian challenge (demo)</button>
+          <button id="resetReleaseBtn" class="btn small ghost novelty-demo-btn">Reset</button>
+        </div>
+      </div>
+      <p id="challengeStatus" class="validation" role="status"></p>
+      <div class="gantt" aria-label="Graduated release timeline over 180 days from trigger">
+        <div class="gantt-row"><span class="gantt-label">Guardian challenge</span><div class="gantt-track"><div class="gantt-bar challenge" style="left:0%;width:3.9%" title="Days 0–7: guardians may challenge the trigger"></div><div class="gantt-bar challenge" style="left:12.8%;width:3.9%" title="Days 23–30: challenge window before tranche 2"></div><div class="gantt-bar challenge" style="left:46.1%;width:3.9%" title="Days 83–90: challenge window before tranche 3"></div></div></div>
+        <div class="gantt-row"><span class="gantt-label">Tranche 1 · 25%</span><div class="gantt-track"><div class="gantt-bar t1" style="left:0%;width:16.7%" title="Claim window: days 0–30"></div></div></div>
+        <div class="gantt-row"><span class="gantt-label">Tranche 2 · 25%</span><div class="gantt-track"><div class="gantt-bar t2" style="left:16.7%;width:33.3%" title="Unlocks day 30 · claim window days 30–90"></div></div></div>
+        <div class="gantt-row"><span class="gantt-label">Tranche 3 · 50%</span><div class="gantt-track"><div class="gantt-bar t3" style="left:50%;width:50%" title="Unlocks day 90 · claim window days 90–180"></div></div></div>
+        <div class="gantt-scale"><span>T0 trigger</span><span>+30d</span><span>+90d</span><span>+180d</span></div>
+      </div>
+      <div class="tranche-grid">
+        <div class="tranche"><div class="row between"><b>25% — immediate</b><span id="trancheStatus1" class="status-chip">Pending trigger</span></div><p class="muted">For funeral, legal and household expenses. Claim window: <span id="trancheDate1">T0 → T0+30d</span>.</p></div>
+        <div class="tranche"><div class="row between"><b>25% — at +30 days</b><span id="trancheStatus2" class="status-chip">Pending trigger</span></div><p class="muted">Unlocks after a 7-day guardian challenge window (days 23–30). Claim window: <span id="trancheDate2">T0+30d → T0+90d</span>.</p></div>
+        <div class="tranche"><div class="row between"><b>50% — at +90 days</b><span id="trancheStatus3" class="status-chip">Pending trigger</span></div><p class="muted">The bulk of the estate, after a second challenge window (days 83–90). Claim window: <span id="trancheDate3">T0+90d → T0+180d</span>.</p></div>
+      </div>
+      <p class="hint">Unclaimed amounts stay in the vault and remain claimable by the same beneficiaries after each window; windows pace access, they don't confiscate. Demo dates are simulated.</p>
+    </article>
+
+    <!-- 3) Encrypted will -->
+    <h3 class="reactive-subhead">3 · Encrypted will — letters to beneficiaries</h3>
+    <p class="muted novelty-intro">Money isn't the only thing worth passing on. Each beneficiary gets a sealed letter — instructions, context, a goodbye — encrypted so it can only be opened after the release trigger, when 2 of 3 guardians submit their key shares. In this demo the ciphertext and letter text are simulated placeholders; no real encryption happens in your browser here.</p>
+    <article class="card">
+      <div class="row between wrap">
+        <div><h4>Threshold key shares · 2-of-3</h4><p class="muted" id="keyShareText">0 of 2 required shares submitted (simulated).</p></div>
+        <div class="row gap reaction-controls">
+          <button id="submitShareBtn" class="btn small novelty-demo-btn">Submit guardian share (demo)</button>
+          <button id="unlockWillBtn" class="btn small primary novelty-demo-btn">Simulate trigger &amp; unlock (demo)</button>
+          <button id="resetWillBtn" class="btn small ghost novelty-demo-btn">Re-seal</button>
+        </div>
+      </div>
+      <div class="share-progress" aria-label="Guardian key share progress"><div id="keyShareBar"></div></div>
+      <div class="share-grid">
+        <div class="share"><b>Guardian A</b><span id="shareStatusA" class="status-chip">Share withheld</span></div>
+        <div class="share"><b>Guardian B</b><span id="shareStatusB" class="status-chip">Share withheld</span></div>
+        <div class="share"><b>Guardian C</b><span id="shareStatusC" class="status-chip">Share withheld</span></div>
+      </div>
+      <div class="letter-grid">
+        <article class="letter" id="letter1">
+          <div class="row between"><h4>Letter for beneficiary 1</h4><span id="letterStatus1" class="status-chip">Sealed</span></div>
+          <p class="muted mono">0x1111…1111 · 50% split<br>ciphertext 0x8be4…demo (simulated)</p>
+          <div class="letter-body" id="letterBody1"><p>Demo letter preview: in production this text decrypts locally for this beneficiary only, after the trigger and threshold are met. It might explain where documents live and what to do first.</p></div>
+        </article>
+        <article class="letter" id="letter2">
+          <div class="row between"><h4>Letter for beneficiary 2</h4><span id="letterStatus2" class="status-chip">Sealed</span></div>
+          <p class="muted mono">0x2222…2222 · 30% split<br>ciphertext 0x41ad…demo (simulated)</p>
+          <div class="letter-body" id="letterBody2"><p>Demo letter preview: a personal note plus practical instructions — accounts to close, people to call, wishes for specific assets.</p></div>
+        </article>
+        <article class="letter" id="letter3">
+          <div class="row between"><h4>Letter for beneficiary 3</h4><span id="letterStatus3" class="status-chip">Sealed</span></div>
+          <p class="muted mono">0x3333…3333 · 20% split<br>ciphertext 0xc907…demo (simulated)</p>
+          <div class="letter-body" id="letterBody3"><p>Demo letter preview: sealed until release, so private words stay private while the owner is alive — and still arrive if they can't send them.</p></div>
+        </article>
+      </div>
+      <p class="hint" id="willState">Letters are sealed. They unlock in this demo only after a simulated trigger plus 2-of-3 guardian key shares.</p>
+    </article>
+
+    <!-- 4) Portfolio-aware execution -->
+    <h3 class="reactive-subhead">4 · Portfolio-aware execution</h3>
+    <p class="muted novelty-intro">Tokenized stocks shouldn't be dumped blindly at release. Per asset, choose transfer in-kind (beneficiaries receive the tokenized shares) or liquidate (sell, then distribute proceeds), with a slippage cap and a premium check that pauses liquidation when the token trades far from its underlying. Toggles below are a local demo preview — nothing is saved on-chain.</p>
+    <article class="card">
+      <div class="row between wrap"><div><h4>Per-asset release policy</h4><p class="muted" id="policySummary">Demo policy preview.</p></div><span class="pill warn-pill">Demo toggles</span></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Asset</th><th>Release policy</th><th>Slippage cap</th><th>Premium check</th><th>Premium now (simulated)</th><th>Execution preview</th></tr></thead>
+        <tbody id="policyBody"></tbody>
+      </table></div>
+      <p class="hint">Premium = tokenized price vs underlying reference, using the same simulated prices as the dashboard portfolio. A breached premium check holds liquidation and falls back to in-kind transfer until the premium normalizes.</p>
+    </article>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dashboard" class="section">
+    <div class="section-head"><div><p class="eyebrow">App dashboard</p><h2>Vault status</h2></div>
+      <div class="scenario" aria-label="Demo scenario">
+        <span>Demo scenario:</span>
+        <button class="btn small ghost" data-scenario="safe">Safe</button>
+        <button class="btn small ghost" data-scenario="warning">Warning</button>
+        <button class="btn small ghost" data-scenario="grace">Grace</button>
+        <button class="btn small ghost" data-scenario="releasable">Releasable</button>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <article class="card status-card">
+        <div class="row between"><h3>Inactivity status</h3><span id="tierBadge" class="tier warning">Warning</span></div>
+        <div class="countdowns">
+          <div><span>Time to deadline</span><strong id="countDeadline">—</strong><small id="deadlineDate"></small></div>
+          <div><span>Time to release (grace end)</span><strong id="countGrace">—</strong><small id="graceDate"></small></div>
+          <div><span>Last heartbeat</span><strong id="lastHeartbeat">—</strong><small id="heartbeatAgo"></small></div>
+        </div>
+        <div class="progress" aria-label="Inactivity progress"><div id="progressBar"></div></div>
+        <p id="statusText" class="muted"></p>
+
+        <div class="timeline" aria-label="Deadline to grace to release timeline">
+          <div class="tl-track"><div id="tlFill"></div></div>
+          <div class="tl-points">
+            <div><i class="dot done"></i><b>Last heartbeat</b><small id="tlStart"></small></div>
+            <div><i class="dot" id="tlDeadlineDot"></i><b>Deadline</b><small id="tlDeadline"></small></div>
+            <div><i class="dot" id="tlGraceDot"></i><b>Grace ends</b><small id="tlGrace"></small></div>
+            <div><i class="dot" id="tlReleaseDot"></i><b>Release</b><small>RSC callback</small></div>
+          </div>
+          <div class="tl-zones"><span class="z-safe">Active</span><span class="z-grace">Grace — guardians may veto</span><span class="z-release">Claimable</span></div>
+        </div>
+
+        <button id="heartbeatBtn" class="btn primary big full">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Send heartbeat — I'm alive
+        </button>
+        <p class="hint">With wallet + vault address set, sends <span class="mono">heartbeat()</span> (<span class="mono">0x3defb962</span>) via your wallet. Otherwise runs in demo mode.</p>
+      </article>
+
+      <article class="card">
+        <h3>Vault configuration</h3>
+        <label>Vault address<input id="vaultAddress" class="mono" placeholder="0x… (Base Sepolia)" autocomplete="off" spellcheck="false"></label>
+        <div class="form-row">
+          <label>Inactivity period (days)<input id="inactivityDays" type="number" min="1" max="3650" value="90"></label>
+          <label>Grace period (days)<input id="graceDays" type="number" min="0" max="365" value="14"></label>
+        </div>
+        <div class="row gap">
+          <button id="readBalanceBtn" class="btn">Read ETH balance</button>
+          <button id="applyConfigBtn" class="btn ghost">Apply timing</button>
+        </div>
+        <p id="vaultBalance" class="balance-line">Vault ETH balance: <strong id="ethBalance">—</strong> <span id="ethBalanceNote" class="muted">(demo)</span></p>
+        <p class="hint">Live read uses public RPC <span class="mono">https://sepolia.base.org</span> (<span class="mono">eth_getBalance</span>). Token balances are simulated in demo mode.</p>
+        <dl class="mini-dl">
+          <dt>Owner</dt><dd id="ownerAddr" class="mono">—</dd>
+          <dt>Connected wallet</dt><dd id="walletAddr" class="mono">Not connected</dd>
+          <dt>Release mode</dt><dd>Reactive RSC callback → beneficiary pull claims</dd>
+        </dl>
+      </article>
+    </div>
+
+    <article class="card">
+      <div class="row between wrap"><div><h3>Portfolio valuation</h3><p class="muted" id="portfolioNote">Simulated prices in demo mode. Premium = tokenized price vs underlying reference.</p></div>
+      <div class="total-box"><span>Total value</span><strong id="portfolioTotal">$0.00</strong></div></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Asset</th><th>Amount</th><th>Token price</th><th>Underlying</th><th>Premium</th><th>Value (USD)</th><th>Share</th></tr></thead>
+        <tbody id="portfolioBody"></tbody>
+      </table></div>
+    </article>
+
+    <div class="dash-grid">
+      <article class="card">
+        <div class="row between"><h3>Beneficiaries &amp; splits</h3><button id="addBeneficiaryBtn" class="btn small">+ Add</button></div>
+        <div id="splitBar" class="split-bar" aria-label="Visual split bar"></div>
+        <div id="beneficiaryList"></div>
+        <p id="splitValidation" class="validation" role="status"></p>
+      </article>
+
+      <article class="card">
+        <div class="row between"><h3>Guardians</h3><span id="guardianThreshold" class="pill">2-of-3</span></div>
+        <p class="muted">Guardians can attest the owner is alive (resetting concern) or veto a release during grace. <span id="guardianState"></span></p>
+        <div id="guardianList"></div>
+        <div class="row gap">
+          <button id="attestBtn" class="btn">Attest owner alive</button>
+          <button id="vetoBtn" class="btn danger-ghost">Veto release</button>
+        </div>
+        <p class="hint">Demo actions — in production these are signed guardian transactions the RSC reacts to.</p>
+      </article>
+    </div>
+
+    <article class="card">
+      <div class="row between"><h3>Activity feed</h3><span class="pill muted" id="feedMode">Simulated events</span></div>
+      <ul id="activityFeed" class="feed"></ul>
+    </article>
+  </section>
+
+  <!-- WIZARD -->
+  <section id="create" class="section">
+    <p class="eyebrow">Create vault</p><h2>Set up your succession in four steps</h2>
+    <div class="card wizard">
+      <ol class="wizard-steps" id="wizardSteps">
+        <li class="active"><span>1</span>Beneficiaries</li><li><span>2</span>Guardians</li><li><span>3</span>Timing</li><li><span>4</span>Review</li>
+      </ol>
+
+      <div class="wizard-pane" data-pane="0">
+        <h3>Who inherits, and how much?</h3>
+        <p class="muted">Splits must total exactly 100%. This mirrors the dashboard editor — edit either place.</p>
+        <div id="wizardBeneficiaries"></div>
+        <button id="wizardAddBeneficiary" class="btn small ghost">+ Add beneficiary</button>
+        <p id="wizardSplitValidation" class="validation"></p>
+      </div>
+
+      <div class="wizard-pane hidden" data-pane="1">
+        <h3>Guardians (M-of-N)</h3>
+        <p class="muted">Trusted people who can attest you're alive or veto a release during grace.</p>
+        <div id="wizardGuardians"></div>
+        <div class="form-row">
+          <button id="wizardAddGuardian" class="btn small ghost">+ Add guardian</button>
+          <label>Threshold (M)<input id="wizardThreshold" type="number" min="1" value="2"></label>
+        </div>
+        <p id="wizardGuardianValidation" class="validation"></p>
+      </div>
+
+      <div class="wizard-pane hidden" data-pane="2">
+        <h3>Timing</h3>
+        <div class="form-row">
+          <label>Inactivity period (days)<input id="wizardInactivity" type="number" min="1" max="3650" value="90"></label>
+          <label>Grace period (days)<input id="wizardGrace" type="number" min="0" max="365" value="14"></label>
+        </div>
+        <p class="muted" id="wizardTimingSummary"></p>
+        <div class="timeline compact"><div class="tl-zones"><span class="z-safe">Heartbeat window</span><span class="z-grace">Grace / veto</span><span class="z-release">Release + claims</span></div></div>
+      </div>
+
+      <div class="wizard-pane hidden" data-pane="3">
+        <h3>Review</h3><div id="wizardReview"></div>
+        <p class="hint">Creating deploys/configures the vault on Base Sepolia and registers the Reactive subscription. In demo mode this is simulated — no transaction is sent.</p>
+      </div>
+
+      <div class="row between wizard-nav">
+        <button id="wizardBack" class="btn ghost" disabled>Back</button>
+        <button id="wizardNext" class="btn primary">Continue</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>AfterSignal v2 — inheritance for self-custodied ETH &amp; tokenized stocks.</span>
+  <span>Base Sepolia (84532) · Reactive Lasna · Demo data is simulated and labeled.</span>
+</footer>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
